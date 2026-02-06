@@ -4,27 +4,44 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <title>教育学 AI Chatbot Demo（学生 / 老师 / 管理员）</title>
-    <meta name="color-scheme" content="dark" />
+    <meta name="color-scheme" content="light" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;600;700;800&family=Source+Sans+3:wght@200;300;400;600;700&display=swap" rel="stylesheet" />
     <style>
       :root {
-        --bg: #0b1024;
-        --panel: rgba(18, 28, 52, 0.78);
-        --panel2: rgba(14, 22, 42, 0.78);
-        --text: rgba(235, 242, 255, 0.94);
-        --muted: rgba(235, 242, 255, 0.74);
-        --border: rgba(235, 242, 255, 0.18);
-        --border2: rgba(235, 242, 255, 0.12);
-        --accent: #6d5cff;
-        --accent2: #2ee6a6;
-        --accent3: #25b4ff;
-        --danger: #ff5c7a;
-        --shadow: 0 22px 52px rgba(0, 0, 0, 0.36);
-        --shadow2: 0 10px 28px rgba(0, 0, 0, 0.3);
+        /* 科技水墨风（亮色纸感 + 墨色层次 + 科技蓝青点缀） */
+        --bg: #f6f7fb;
+        --paper: #fbfcff;
+        --panel: rgba(255, 255, 255, 0.78);
+        --panel2: rgba(248, 250, 255, 0.86);
+        --text: rgba(15, 23, 42, 0.96);
+        --muted: rgba(51, 65, 85, 0.82);
+        --border: rgba(15, 23, 42, 0.1);
+        --border2: rgba(15, 23, 42, 0.07);
+        --accent-ink: #0f172a;
+        --accent: #2459ff;
+        --accent2: #00b8d9;
+        --accent3: #3b82f6;
+        --danger: #e11d48;
+        --shadow: 0 22px 50px rgba(2, 6, 23, 0.12);
+        --shadow2: 0 10px 28px rgba(2, 6, 23, 0.08);
         --radius-lg: 16px;
         --radius-md: 12px;
+
+        /* Background interaction vars */
+        --mx: 12%;
+        --my: 12%;
+        --mx2: 88%;
+        --my2: 16%;
+        --mx3: 46%;
+        --my3: 98%;
+        --gox: 0px;
+        --goy: 0px;
+        --inkx: 0px;
+        --inky: 0px;
+        --px: 18vw;
+        --py: 16vh;
       }
 
       * {
@@ -42,14 +59,17 @@
         font-family: Inter, "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
           "Apple Color Emoji", "Segoe UI Emoji";
         background:
-          radial-gradient(1100px 720px at 12% 18%, rgba(109, 92, 255, 0.32), transparent 54%),
-          radial-gradient(920px 620px at 85% 18%, rgba(37, 180, 255, 0.22), transparent 60%),
-          radial-gradient(960px 640px at 40% 94%, rgba(46, 230, 166, 0.16), transparent 58%),
-          radial-gradient(880px 560px at 90% 90%, rgba(255, 92, 122, 0.1), transparent 62%),
-          var(--bg);
+          radial-gradient(520px 360px at var(--px) var(--py), rgba(36, 89, 255, 0.18), transparent 62%),
+          radial-gradient(680px 440px at calc(var(--px) + 120px) calc(var(--py) + 40px), rgba(0, 184, 217, 0.14), transparent
+              64%),
+          radial-gradient(1100px 720px at var(--mx) var(--my), rgba(36, 89, 255, 0.14), transparent 56%),
+          radial-gradient(980px 640px at var(--mx2) var(--my2), rgba(0, 184, 217, 0.14), transparent 60%),
+          radial-gradient(980px 660px at var(--mx3) var(--my3), rgba(59, 130, 246, 0.1), transparent 62%),
+          linear-gradient(180deg, rgba(251, 252, 255, 1), rgba(246, 247, 251, 1));
         position: relative;
         overflow-x: hidden;
         -webkit-tap-highlight-color: transparent;
+        isolation: isolate;
       }
 
       body::before {
@@ -57,12 +77,42 @@
         position: fixed;
         inset: 0;
         pointer-events: none;
+        z-index: 0;
+        /* Infinite scrolling tech-grid (inspired by @kootoopas) */
+        background-image: url("data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAyCAIAAACRXR/mAAAACXBIWXMAAAsTAAALEwEAmpwYAAAAIGNIUk0AAHolAACAgwAA+f8AAIDpAAB1MAAA6mAAADqYAAAXb5JfxUYAAABnSURBVHja7M5RDYAwDEXRDgmvEocnlrQS2SwUFST9uEfBGWs9c97nbGtDcquqiKhOImLs/UpuzVzWEi1atGjRokWLFi1atGjRokWLFi1atGjRokWLFi1af7Ukz8xWp8z8AAAA//8DAJ4LoEAAlL1nAAAAAElFTkSuQmCC");
+        background-repeat: repeat;
+        background-size: 50px 50px;
+        opacity: 0.42;
+        filter: contrast(1.06);
+        animation: bg-scrolling-reverse 1.25s linear infinite;
+        transform: translate3d(var(--gox), var(--goy), 0);
+        will-change: transform, background-position;
+        -webkit-mask-image: radial-gradient(78% 78% at 50% 0%, rgba(0, 0, 0, 0.85), transparent 82%);
+        mask-image: radial-gradient(78% 78% at 50% 0%, rgba(0, 0, 0, 0.85), transparent 82%);
+      }
+
+      @keyframes bg-scrolling-reverse {
+        100% {
+          background-position: 50px 50px;
+        }
+      }
+
+      body::after {
+        content: "";
+        position: fixed;
+        inset: -30px;
+        pointer-events: none;
+        z-index: 0;
         background:
-          linear-gradient(to right, rgba(235, 242, 255, 0.06) 1px, transparent 1px),
-          linear-gradient(to bottom, rgba(235, 242, 255, 0.05) 1px, transparent 1px);
-        background-size: 56px 56px;
-        mask-image: radial-gradient(60% 60% at 50% 0%, rgba(0, 0, 0, 0.75), transparent 65%);
-        opacity: 0.45;
+          radial-gradient(520px 280px at 18% 24%, rgba(15, 23, 42, 0.12), transparent 62%),
+          radial-gradient(520px 280px at 82% 28%, rgba(15, 23, 42, 0.1), transparent 64%),
+          radial-gradient(680px 420px at 60% 86%, rgba(15, 23, 42, 0.08), transparent 66%),
+          radial-gradient(520px 300px at 30% 72%, rgba(36, 89, 255, 0.06), transparent 68%),
+          radial-gradient(520px 300px at 74% 76%, rgba(0, 184, 217, 0.06), transparent 68%),
+          radial-gradient(460px 340px at var(--px) var(--py), rgba(15, 23, 42, 0.1), transparent 66%);
+        filter: blur(14px);
+        opacity: 0.58;
+        transform: translate3d(var(--inkx), var(--inky), 0);
       }
 
       a {
@@ -91,7 +141,7 @@
         padding: 14px 16px;
         border: 1px solid var(--border);
         border-radius: var(--radius-lg);
-        background: rgba(7, 11, 22, 0.6);
+        background: rgba(251, 252, 255, 0.78);
         backdrop-filter: blur(12px);
         box-shadow: var(--shadow2);
       }
@@ -109,12 +159,12 @@
         border-radius: 12px;
         border: 1px solid var(--border2);
         background:
-          radial-gradient(20px 20px at 30% 30%, rgba(109, 92, 255, 0.6), transparent 60%),
-          radial-gradient(24px 24px at 70% 70%, rgba(37, 180, 255, 0.45), transparent 62%),
-          rgba(11, 18, 34, 0.65);
+          radial-gradient(22px 22px at 30% 28%, rgba(36, 89, 255, 0.22), transparent 64%),
+          radial-gradient(26px 26px at 72% 72%, rgba(0, 184, 217, 0.2), transparent 66%),
+          rgba(251, 252, 255, 0.7);
         display: grid;
         place-items: center;
-        box-shadow: inset 0 1px 0 rgba(235, 242, 255, 0.08);
+        box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.06);
       }
 
       .brand__mark svg {
@@ -145,6 +195,8 @@
         max-width: 1120px;
         margin: 18px auto 34px;
         padding: 0 16px;
+        position: relative;
+        z-index: 1;
       }
 
       .card {
@@ -209,7 +261,7 @@
         border: 1px solid var(--border);
         border-radius: var(--radius-md);
         padding: 10px 12px;
-        background: rgba(18, 28, 52, 0.62);
+        background: rgba(251, 252, 255, 0.82);
         color: var(--text);
         outline: none;
       }
@@ -222,13 +274,13 @@
       input:focus,
       select:focus,
       textarea:focus {
-        border-color: rgba(109, 92, 255, 0.68);
-        box-shadow: 0 0 0 4px rgba(109, 92, 255, 0.16);
+        border-color: rgba(36, 89, 255, 0.55);
+        box-shadow: 0 0 0 4px rgba(36, 89, 255, 0.15);
       }
 
       input::placeholder,
       textarea::placeholder {
-        color: rgba(235, 242, 255, 0.45);
+        color: rgba(51, 65, 85, 0.55);
       }
 
       .btnrow {
@@ -238,20 +290,20 @@
       }
 
       .btn {
-        border: 1px solid rgba(109, 92, 255, 0.56);
-        background: linear-gradient(180deg, rgba(109, 92, 255, 0.28), rgba(109, 92, 255, 0.18));
+        border: 1px solid rgba(36, 89, 255, 0.42);
+        background: linear-gradient(180deg, rgba(36, 89, 255, 0.12), rgba(0, 184, 217, 0.1));
         color: var(--text);
         border-radius: var(--radius-md);
         padding: 10px 14px;
         cursor: pointer;
         font-weight: 700;
-        box-shadow: inset 0 1px 0 rgba(235, 242, 255, 0.08);
+        box-shadow: inset 0 1px 0 rgba(15, 23, 42, 0.06);
         transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
       }
 
       .btn:hover {
-        border-color: rgba(109, 92, 255, 0.72);
-        background: linear-gradient(180deg, rgba(109, 92, 255, 0.32), rgba(109, 92, 255, 0.21));
+        border-color: rgba(36, 89, 255, 0.55);
+        background: linear-gradient(180deg, rgba(36, 89, 255, 0.16), rgba(0, 184, 217, 0.12));
       }
 
       .btn:disabled {
@@ -261,25 +313,25 @@
 
       .btn:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 4px rgba(109, 92, 255, 0.24);
+        box-shadow: 0 0 0 4px rgba(36, 89, 255, 0.18);
       }
 
       .btn--ghost {
         border-color: var(--border);
-        background: rgba(18, 28, 52, 0.16);
+        background: rgba(15, 23, 42, 0.03);
       }
 
       .btn--ghost:hover {
-        background: rgba(235, 242, 255, 0.08);
+        background: rgba(15, 23, 42, 0.05);
       }
 
       .btn--danger {
-        border-color: rgba(255, 92, 122, 0.55);
-        background: linear-gradient(180deg, rgba(255, 92, 122, 0.2), rgba(255, 92, 122, 0.12));
+        border-color: rgba(225, 29, 72, 0.45);
+        background: linear-gradient(180deg, rgba(225, 29, 72, 0.12), rgba(225, 29, 72, 0.08));
       }
 
       .btn--danger:hover {
-        background: linear-gradient(180deg, rgba(255, 92, 122, 0.26), rgba(255, 92, 122, 0.16));
+        background: linear-gradient(180deg, rgba(225, 29, 72, 0.16), rgba(225, 29, 72, 0.1));
       }
 
       .badge {
@@ -289,21 +341,21 @@
         border: 1px solid var(--border);
         border-radius: 999px;
         font-size: 12px;
-        color: rgba(232, 238, 252, 0.86);
-        background: rgba(18, 28, 52, 0.22);
+        color: rgba(15, 23, 42, 0.86);
+        background: rgba(15, 23, 42, 0.03);
         white-space: nowrap;
       }
 
       .badge--student {
-        border-color: rgba(109, 92, 255, 0.48);
+        border-color: rgba(36, 89, 255, 0.28);
       }
 
       .badge--teacher {
-        border-color: rgba(46, 230, 166, 0.38);
+        border-color: rgba(0, 184, 217, 0.28);
       }
 
       .badge--admin {
-        border-color: rgba(255, 92, 122, 0.42);
+        border-color: rgba(225, 29, 72, 0.28);
       }
 
       .pillrow {
@@ -321,8 +373,8 @@
         padding: 6px 10px;
         border-radius: 999px;
         border: 1px solid var(--border2);
-        background: rgba(18, 28, 52, 0.34);
-        color: rgba(235, 242, 255, 0.86);
+        background: rgba(15, 23, 42, 0.03);
+        color: rgba(15, 23, 42, 0.82);
         font-size: 12px;
         white-space: nowrap;
       }
@@ -332,7 +384,7 @@
         height: 8px;
         border-radius: 999px;
         background: var(--accent2);
-        box-shadow: 0 0 0 3px rgba(46, 230, 166, 0.18);
+        box-shadow: 0 0 0 3px rgba(0, 184, 217, 0.14);
       }
 
       .sep {
@@ -342,22 +394,22 @@
       }
 
       .hintbox {
-        border: 1px dashed rgba(232, 238, 252, 0.18);
+        border: 1px dashed rgba(15, 23, 42, 0.18);
         border-radius: var(--radius-md);
         padding: 10px 12px;
         color: var(--muted);
         font-size: 12px;
         line-height: 1.5;
-        background: rgba(18, 28, 52, 0.18);
+        background: rgba(251, 252, 255, 0.68);
       }
 
       .error {
         margin-top: 10px;
-        border: 1px solid rgba(255, 92, 122, 0.45);
-        background: rgba(255, 92, 122, 0.12);
+        border: 1px solid rgba(225, 29, 72, 0.32);
+        background: rgba(225, 29, 72, 0.07);
         border-radius: var(--radius-md);
         padding: 10px 12px;
-        color: rgba(232, 238, 252, 0.92);
+        color: rgba(15, 23, 42, 0.9);
         white-space: pre-wrap;
       }
 
@@ -424,18 +476,18 @@
         line-height: 1.55;
         white-space: pre-wrap;
         word-break: break-word;
-        background: rgba(18, 28, 52, 0.46);
+        background: rgba(251, 252, 255, 0.72);
         max-width: min(760px, 82%);
       }
 
       .bubble--user {
-        border-color: rgba(109, 92, 255, 0.38);
-        background: linear-gradient(180deg, rgba(109, 92, 255, 0.16), rgba(109, 92, 255, 0.11));
+        border-color: rgba(36, 89, 255, 0.28);
+        background: linear-gradient(180deg, rgba(36, 89, 255, 0.08), rgba(0, 184, 217, 0.06));
       }
 
       .bubble--ai {
-        border-color: rgba(46, 230, 166, 0.3);
-        background: linear-gradient(180deg, rgba(46, 230, 166, 0.11), rgba(46, 230, 166, 0.07));
+        border-color: rgba(15, 23, 42, 0.16);
+        background: linear-gradient(180deg, rgba(15, 23, 42, 0.03), rgba(15, 23, 42, 0.02));
       }
 
       .composer {
@@ -475,18 +527,18 @@
 
       .chip {
         border: 1px solid var(--border2);
-        background: rgba(11, 18, 34, 0.35);
+        background: rgba(15, 23, 42, 0.03);
         border-radius: 999px;
         padding: 7px 10px;
-        color: rgba(235, 242, 255, 0.86);
+        color: rgba(15, 23, 42, 0.84);
         font-size: 12px;
         cursor: pointer;
         transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
       }
 
       .chip:hover {
-        background: rgba(235, 242, 255, 0.08);
-        border-color: rgba(235, 242, 255, 0.16);
+        background: rgba(15, 23, 42, 0.05);
+        border-color: rgba(15, 23, 42, 0.12);
       }
 
       .chip:disabled {
@@ -496,7 +548,7 @@
 
       .chip:focus-visible {
         outline: none;
-        box-shadow: 0 0 0 4px rgba(37, 180, 255, 0.18);
+        box-shadow: 0 0 0 4px rgba(0, 184, 217, 0.14);
       }
 
       .login-grid {
@@ -505,14 +557,282 @@
         gap: 14px;
       }
 
+      /* ===== Login Splash (inspired by classic bubbles UI) ===== */
+      .login-splash {
+        position: relative;
+        overflow: hidden;
+        border-radius: var(--radius-lg);
+        border: 1px solid var(--border);
+        box-shadow: var(--shadow);
+        background: linear-gradient(to bottom right, rgba(36, 89, 255, 0.88) 0%, rgba(0, 184, 217, 0.86) 55%, rgba(46, 213, 115, 0.82) 100%);
+        min-height: 520px;
+      }
+
+      .login-splash__inner {
+        position: relative;
+        z-index: 2;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 56px 16px 46px;
+        text-align: center;
+        font-family: "Source Sans 3", Inter, "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica,
+          Arial;
+        color: rgba(255, 255, 255, 0.94);
+      }
+
+      .login-splash__title {
+        font-size: 40px;
+        letter-spacing: 0.2px;
+        font-weight: 200;
+        margin: 0 0 10px;
+      }
+
+      .login-splash__subtitle {
+        font-size: 14px;
+        line-height: 1.6;
+        margin: 0 auto 18px;
+        max-width: 52ch;
+        opacity: 0.9;
+      }
+
+      .login-splash__form {
+        padding: 18px 0 4px;
+        position: relative;
+        z-index: 3;
+      }
+
+      .login-splash__form select,
+      .login-splash__form input {
+        appearance: none;
+        outline: 0;
+        border: 1px solid rgba(255, 255, 255, 0.42);
+        background-color: rgba(255, 255, 255, 0.18);
+        width: min(320px, 86vw);
+        border-radius: 10px;
+        padding: 10px 14px;
+        margin: 0 auto 10px;
+        display: block;
+        text-align: center;
+        font-size: 18px;
+        color: rgba(255, 255, 255, 0.96);
+        transition: transform 200ms ease, background-color 200ms ease, border-color 200ms ease, width 220ms ease, color 200ms ease;
+        font-weight: 300;
+      }
+
+      .login-splash__form select {
+        padding-right: 36px;
+        background-image: linear-gradient(45deg, transparent 50%, rgba(255, 255, 255, 0.9) 50%),
+          linear-gradient(135deg, rgba(255, 255, 255, 0.9) 50%, transparent 50%);
+        background-position: calc(100% - 18px) 50%, calc(100% - 12px) 50%;
+        background-size: 6px 6px, 6px 6px;
+        background-repeat: no-repeat;
+      }
+
+      .login-splash__form input::placeholder {
+        color: rgba(255, 255, 255, 0.78);
+      }
+
+      .login-splash__form select:hover,
+      .login-splash__form input:hover {
+        background-color: rgba(255, 255, 255, 0.26);
+      }
+
+      .login-splash__form select:focus,
+      .login-splash__form input:focus {
+        background-color: rgba(255, 255, 255, 0.94);
+        width: min(380px, 92vw);
+        color: rgba(0, 184, 217, 0.92);
+        border-color: rgba(255, 255, 255, 0.75);
+      }
+
+      .login-splash__cta {
+        appearance: none;
+        outline: 0;
+        background-color: rgba(255, 255, 255, 0.95);
+        border: 0;
+        padding: 10px 15px;
+        color: rgba(0, 184, 217, 0.92);
+        border-radius: 10px;
+        width: min(320px, 86vw);
+        cursor: pointer;
+        font-size: 18px;
+        transition: transform 200ms ease, filter 200ms ease, background-color 200ms ease;
+        font-weight: 600;
+      }
+
+      .login-splash__cta:hover {
+        background-color: rgba(255, 255, 255, 0.98);
+        filter: brightness(0.98);
+        transform: translateY(-1px);
+      }
+
+      .login-splash__cta:active {
+        transform: translateY(0px);
+      }
+
+      .login-splash__quick {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-top: 12px;
+      }
+
+      .login-splash__chip {
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.14);
+        color: rgba(255, 255, 255, 0.94);
+        border-radius: 999px;
+        padding: 8px 12px;
+        font-size: 13px;
+        cursor: pointer;
+        transition: background 160ms ease, border-color 160ms ease, transform 160ms ease;
+      }
+
+      .login-splash__chip:hover {
+        background: rgba(255, 255, 255, 0.2);
+        border-color: rgba(255, 255, 255, 0.55);
+        transform: translateY(-1px);
+      }
+
+      .login-splash__details {
+        margin-top: 14px;
+        display: inline-block;
+        text-align: left;
+        width: min(420px, 92vw);
+      }
+
+      .login-splash__details summary {
+        cursor: pointer;
+        color: rgba(255, 255, 255, 0.86);
+      }
+
+      .login-splash__hint {
+        margin-top: 10px;
+        border: 1px dashed rgba(255, 255, 255, 0.35);
+        background: rgba(255, 255, 255, 0.12);
+        border-radius: 12px;
+        padding: 10px 12px;
+        font-size: 12px;
+        line-height: 1.55;
+        color: rgba(255, 255, 255, 0.92);
+      }
+
+      .login-splash__error {
+        margin: 12px auto 0;
+        width: min(420px, 92vw);
+        border: 1px solid rgba(255, 255, 255, 0.38);
+        background: rgba(225, 29, 72, 0.14);
+        border-radius: 12px;
+        padding: 10px 12px;
+        color: rgba(255, 255, 255, 0.94);
+        white-space: pre-wrap;
+        text-align: left;
+      }
+
+      .bg-bubbles {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 1;
+      }
+
+      .bg-bubbles li {
+        position: absolute;
+        list-style: none;
+        display: block;
+        width: 44px;
+        height: 44px;
+        background-color: rgba(255, 255, 255, 0.14);
+        bottom: -160px;
+        animation: bubbleFloat 22s infinite linear;
+        border-radius: 14px;
+        backdrop-filter: blur(1px);
+        box-shadow: 0 18px 40px rgba(2, 6, 23, 0.08);
+      }
+
+      .bg-bubbles li:nth-child(1) {
+        left: 10%;
+      }
+      .bg-bubbles li:nth-child(2) {
+        left: 20%;
+        width: 86px;
+        height: 86px;
+        animation-delay: 1.8s;
+        animation-duration: 17s;
+        border-radius: 22px;
+      }
+      .bg-bubbles li:nth-child(3) {
+        left: 25%;
+        animation-delay: 4s;
+      }
+      .bg-bubbles li:nth-child(4) {
+        left: 40%;
+        width: 66px;
+        height: 66px;
+        animation-duration: 19s;
+        border-radius: 18px;
+      }
+      .bg-bubbles li:nth-child(5) {
+        left: 70%;
+      }
+      .bg-bubbles li:nth-child(6) {
+        left: 80%;
+        width: 120px;
+        height: 120px;
+        animation-delay: 3s;
+        border-radius: 28px;
+      }
+      .bg-bubbles li:nth-child(7) {
+        left: 32%;
+        width: 140px;
+        height: 140px;
+        animation-delay: 7s;
+        border-radius: 32px;
+      }
+      .bg-bubbles li:nth-child(8) {
+        left: 55%;
+        width: 24px;
+        height: 24px;
+        animation-delay: 14s;
+        animation-duration: 16s;
+        border-radius: 10px;
+      }
+      .bg-bubbles li:nth-child(9) {
+        left: 65%;
+        width: 34px;
+        height: 34px;
+        animation-delay: 11s;
+        animation-duration: 18s;
+        border-radius: 12px;
+      }
+      .bg-bubbles li:nth-child(10) {
+        left: 90%;
+        width: 72px;
+        height: 72px;
+        animation-delay: 5.6s;
+        animation-duration: 20s;
+        border-radius: 20px;
+      }
+
+      @keyframes bubbleFloat {
+        0% {
+          transform: translateY(0) rotate(0deg);
+        }
+        100% {
+          transform: translateY(-720px) rotate(520deg);
+        }
+      }
+
       .login-hero {
         border: 1px solid var(--border2);
         border-radius: var(--radius-lg);
         padding: 14px;
         background:
-          radial-gradient(520px 260px at 10% 0%, rgba(109, 92, 255, 0.22), transparent 58%),
-          radial-gradient(520px 260px at 90% 0%, rgba(37, 180, 255, 0.16), transparent 60%),
-          rgba(18, 28, 52, 0.22);
+          radial-gradient(520px 260px at 10% 0%, rgba(36, 89, 255, 0.12), transparent 60%),
+          radial-gradient(520px 260px at 90% 0%, rgba(0, 184, 217, 0.1), transparent 62%),
+          rgba(251, 252, 255, 0.66);
       }
 
       .login-hero__eyebrow {
@@ -520,11 +840,11 @@
         align-items: center;
         gap: 8px;
         font-size: 12px;
-        color: rgba(235, 242, 255, 0.78);
+        color: rgba(15, 23, 42, 0.78);
         padding: 6px 10px;
         border-radius: 999px;
         border: 1px solid var(--border2);
-        background: rgba(11, 18, 34, 0.38);
+        background: rgba(15, 23, 42, 0.03);
       }
 
       .login-hero__title {
@@ -543,7 +863,7 @@
       .login-hero__list {
         margin: 10px 0 14px;
         padding-left: 18px;
-        color: rgba(235, 242, 255, 0.82);
+        color: rgba(15, 23, 42, 0.84);
         font-size: 13px;
         line-height: 1.7;
       }
@@ -556,7 +876,7 @@
         border: 1px solid var(--border2);
         border-radius: var(--radius-lg);
         padding: 14px;
-        background: rgba(18, 28, 52, 0.18);
+        background: rgba(251, 252, 255, 0.62);
       }
 
       .toast {
@@ -566,9 +886,9 @@
         transform: translateX(-50%);
         padding: 10px 12px;
         border-radius: 999px;
-        border: 1px solid rgba(57, 217, 138, 0.35);
-        background: rgba(9, 15, 30, 0.82);
-        color: rgba(232, 238, 252, 0.92);
+        border: 1px solid rgba(0, 184, 217, 0.28);
+        background: rgba(251, 252, 255, 0.86);
+        color: rgba(15, 23, 42, 0.9);
         box-shadow: var(--shadow);
         display: none;
         z-index: 50;
@@ -581,7 +901,9 @@
 
       @media (max-width: 720px) {
         .topbar {
-          padding: 12px 12px;
+          /* iOS/部分内置浏览器下 sticky + 多层 fixed 背景容易出现滚动遮挡/闪烁，移动端改为非 sticky 更稳 */
+          position: static;
+          padding: calc(10px + env(safe-area-inset-top)) 12px 10px;
         }
         .topbar__inner {
           padding: 12px 12px;
@@ -628,12 +950,40 @@
         .composer .btn {
           width: 100%;
         }
+
+        .login-splash {
+          min-height: 560px;
+        }
+
+        .login-splash__inner {
+          padding: 42px 12px 40px;
+        }
+
+        .login-splash__title {
+          font-size: 32px;
+        }
+
+        /* Mobile perf + avoid scroll artifacts */
+        body::before {
+          animation: none;
+          opacity: 0.28;
+        }
+        body::after {
+          opacity: 0.42;
+          filter: blur(12px);
+        }
       }
 
       @media (prefers-reduced-motion: reduce) {
         * {
           transition: none !important;
           scroll-behavior: auto !important;
+        }
+        .bg-bubbles li {
+          animation: none !important;
+        }
+        body::before {
+          animation: none !important;
         }
       }
     </style>
@@ -680,74 +1030,57 @@
     <main class="layout">
       <!-- Login View -->
       <section id="viewLogin" class="view view--active">
-        <div class="card">
-          <div class="card__header">
-            <div class="card__title">登录</div>
-            <div class="card__hint">请选择身份后登录（演示账号已内置）</div>
-          </div>
-          <div class="card__body">
-            <div class="login-grid">
-              <div class="login-hero">
-                <div class="login-hero__eyebrow"><span class="dot" aria-hidden="true"></span> 教育 + 科技风格 Demo</div>
-                <div class="login-hero__title"><strong>教育学 AI 助教</strong>：三角色对话演示</div>
-                <p class="login-hero__desc">
-                  面向客户现场演示的“像产品”的体验：同一问题，学生/老师以不同系统提示词输出不同风格与深度。
-                </p>
-                <ul class="login-hero__list">
-                  <li>学生：概念拆解 + 例子 + 练习题</li>
-                  <li>老师：教学设计 + 课堂活动 + 评价策略</li>
-                  <li>管理员：模型与提示词配置（仅 Demo 存本地）</li>
-                </ul>
-                <div class="side__group">
-                  <div class="side__title">快捷登录（演示更稳）</div>
-                  <div class="chiprow">
-                    <button class="chip" type="button" data-quick-login="student">学生</button>
-                    <button class="chip" type="button" data-quick-login="teacher">老师</button>
-                    <button class="chip" type="button" data-quick-login="admin">管理员</button>
-                  </div>
-                </div>
-                <div class="hintbox">
-                  提示：如果浏览器阻止 <code>file://</code> 直连第三方 API，可用静态服务器打开（VS Code Live Server 等）。
-                </div>
+        <div class="login-splash">
+          <ul class="bg-bubbles" aria-hidden="true">
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+            <li></li>
+          </ul>
+
+          <div class="login-splash__inner">
+            <h1 class="login-splash__title">教育学 AI 助教</h1>
+            <p class="login-splash__subtitle">
+              三角色演示：学生（解释 + 例子 + 练习）/ 老师（教学设计 + 课堂活动 + 评价）/ 管理员（Key 与 Prompt 配置）
+            </p>
+
+            <form class="login-splash__form" onsubmit="return false;">
+              <select id="loginRole" aria-label="身份">
+                <option value="student">学生</option>
+                <option value="teacher">老师</option>
+                <option value="admin">管理员</option>
+              </select>
+              <input id="loginUser" autocomplete="username" placeholder="用户名（student / teacher / admin）" />
+              <input id="loginPass" type="password" autocomplete="current-password" placeholder="密码" />
+              <button id="loginBtn" class="login-splash__cta" type="button">登录</button>
+
+              <div class="login-splash__quick" aria-label="快捷登录">
+                <button class="login-splash__chip" type="button" data-quick-login="student">一键学生</button>
+                <button class="login-splash__chip" type="button" data-quick-login="teacher">一键老师</button>
+                <button class="login-splash__chip" type="button" data-quick-login="admin">一键管理员</button>
               </div>
 
-              <div class="login-form">
-                <div class="field">
-                  <div class="label">身份</div>
-                  <select id="loginRole">
-                    <option value="student">学生</option>
-                    <option value="teacher">老师</option>
-                    <option value="admin">管理员</option>
-                  </select>
+              <details class="login-splash__details">
+                <summary>查看演示账号</summary>
+                <div class="login-splash__hint">
+                  学生：<code>student</code> / <code>123456</code><br />
+                  老师：<code>teacher</code> / <code>123456</code><br />
+                  管理员：<code>admin</code> / <code>admin123</code>
                 </div>
+              </details>
 
-                <div class="row">
-                  <div class="field">
-                    <div class="label">用户名</div>
-                    <input id="loginUser" autocomplete="username" placeholder="例如 student / teacher / admin" />
-                  </div>
-                  <div class="field">
-                    <div class="label">密码</div>
-                    <input id="loginPass" type="password" autocomplete="current-password" placeholder="输入密码" />
-                  </div>
-                </div>
-
-                <div class="btnrow">
-                  <button id="loginBtn" class="btn" type="button">登录</button>
-                </div>
-
-                <details style="margin-top: 12px">
-                  <summary style="cursor: pointer; color: var(--muted)">查看演示账号</summary>
-                  <div class="hintbox" style="margin-top: 10px">
-                    学生：<code>student</code> / <code>123456</code><br />
-                    老师：<code>teacher</code> / <code>123456</code><br />
-                    管理员：<code>admin</code> / <code>admin123</code>
-                  </div>
-                </details>
-
-                <div id="loginError" class="error" style="display: none"></div>
+              <div class="login-splash__hint" style="margin-top: 12px">
+                提示：如果浏览器阻止 <code>file://</code> 直连第三方 API，可用静态服务器打开（VS Code Live Server 等）。
               </div>
-            </div>
+
+              <div id="loginError" class="login-splash__error" style="display: none"></div>
+            </form>
           </div>
         </div>
       </section>
@@ -1134,7 +1467,7 @@
         if (status >= 500) {
           return `DeepSeek 服务端错误（${status}）。请稍后重试。`;
         }
-        const detail = data && data.error ? JSON.stringify(data.error) : String(rawText || "").slice(0, 600);
+        const detail = data && data.error ? JSON.stringify(data.error) : raw.slice(0, 600);
         return `DeepSeek 请求失败（${status}）：${detail}`;
       }
 
@@ -1155,27 +1488,36 @@
           max_tokens: 800
         };
 
-        const resp = await fetch("https://api.deepseek.com/v1/chat/completions", {
-          method: "POST",
-          headers: {
-            "content-type": "application/json",
-            authorization: `Bearer ${apiKey}`
-          },
-          body: JSON.stringify(payload)
-        });
-
-        const text = await resp.text();
+        let resp = null;
+        let text = "";
         let data = null;
+
         try {
-          data = JSON.parse(text);
-        } catch {
-          // ignore
+          resp = await fetch("https://api.deepseek.com/v1/chat/completions", {
+            method: "POST",
+            headers: {
+              "content-type": "application/json",
+              authorization: `Bearer ${apiKey}`
+            },
+            body: JSON.stringify(payload)
+          });
+          text = await resp.text();
+          try {
+            data = JSON.parse(text);
+          } catch {
+            // ignore
+          }
+        } catch (e) {
+          const msg = e && e.message ? String(e.message) : "网络/跨域错误";
+          setError(chatError, `请求失败：${msg}\n已自动使用本地演示回答（不消耗额度）。\n提示：如从 file:// 打开被拦截，请用静态服务器打开。`);
+          modelPill.textContent = "模型：本地演示";
+          showToast("网络/跨域问题，使用本地演示回答");
+          return buildLocalDemoReply(persona, questionText, "网络/跨域限制");
         }
 
         if (!resp.ok) {
           const friendly = pickDeepSeekErrorMessage(resp.status, data, text);
-          const isBalance = /余额不足/.test(friendly);
-          if (isBalance) {
+          if (/余额不足/.test(friendly)) {
             setError(chatError, `${friendly}\n已自动使用本地演示回答（不消耗额度）。`);
             modelPill.textContent = "模型：本地演示";
             showToast("额度不足，已切换本地演示回答");
@@ -1375,6 +1717,89 @@
       (function init() {
         // 默认模型值
         if (!localStorage.getItem(LS.model)) localStorage.setItem(LS.model, "deepseek-chat");
+
+        // ===== Background Interaction (pointer responsive) =====
+        const reduceMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (!reduceMotion) {
+          const root = document.documentElement;
+          const base = {
+            g1x: 12,
+            g1y: 12,
+            g2x: 88,
+            g2y: 16,
+            g3x: 46,
+            g3y: 98
+          };
+
+          const target = { x: 0.5, y: 0.22 };
+          const current = { x: 0.5, y: 0.22 };
+          let raf = 0;
+          let hasPointer = false;
+
+          function setVars(x, y) {
+            const dx = x - 0.5;
+            const dy = y - 0.5;
+
+            root.style.setProperty("--px", `${x * (window.innerWidth || 1)}px`);
+            root.style.setProperty("--py", `${y * (window.innerHeight || 1)}px`);
+
+            root.style.setProperty("--mx", `${base.g1x + dx * 10}%`);
+            root.style.setProperty("--my", `${base.g1y + dy * 10}%`);
+            root.style.setProperty("--mx2", `${base.g2x + dx * 12}%`);
+            root.style.setProperty("--my2", `${base.g2y + dy * 10}%`);
+            root.style.setProperty("--mx3", `${base.g3x + dx * 12}%`);
+            root.style.setProperty("--my3", `${base.g3y + dy * 8}%`);
+
+            root.style.setProperty("--gox", `${-dx * 44}px`);
+            root.style.setProperty("--goy", `${-dy * 30}px`);
+
+            root.style.setProperty("--inkx", `${dx * 44}px`);
+            root.style.setProperty("--inky", `${dy * 32}px`);
+          }
+
+          function tick() {
+            raf = 0;
+            const ease = 0.12;
+            current.x += (target.x - current.x) * ease;
+            current.y += (target.y - current.y) * ease;
+            setVars(current.x, current.y);
+            if (Math.abs(target.x - current.x) > 0.001 || Math.abs(target.y - current.y) > 0.001) {
+              raf = requestAnimationFrame(tick);
+            }
+          }
+
+          function schedule() {
+            if (!raf) raf = requestAnimationFrame(tick);
+          }
+
+          function onPointerMove(e) {
+            if (e && typeof e.clientX === "number" && typeof e.clientY === "number") {
+              hasPointer = true;
+              const w = window.innerWidth || 1;
+              const h = window.innerHeight || 1;
+              target.x = Math.min(1, Math.max(0, e.clientX / w));
+              target.y = Math.min(1, Math.max(0, e.clientY / h));
+              schedule();
+            }
+          }
+
+          function onPointerLeave() {
+            if (!hasPointer) return;
+            target.x = 0.5;
+            target.y = 0.22;
+            schedule();
+          }
+
+          window.addEventListener("pointermove", onPointerMove, { passive: true });
+          window.addEventListener("pointerdown", onPointerMove, { passive: true });
+          window.addEventListener("pointerleave", onPointerLeave, { passive: true });
+          document.addEventListener("visibilitychange", () => {
+            if (document.hidden) onPointerLeave();
+          });
+
+          setVars(current.x, current.y);
+        }
+
         // 默认回到对应视图
         render();
       })();
