@@ -1,0 +1,1383 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>教育学 AI Chatbot Demo（学生 / 老师 / 管理员）</title>
+    <meta name="color-scheme" content="dark" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Noto+Sans+SC:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0b1024;
+        --panel: rgba(18, 28, 52, 0.78);
+        --panel2: rgba(14, 22, 42, 0.78);
+        --text: rgba(235, 242, 255, 0.94);
+        --muted: rgba(235, 242, 255, 0.74);
+        --border: rgba(235, 242, 255, 0.18);
+        --border2: rgba(235, 242, 255, 0.12);
+        --accent: #6d5cff;
+        --accent2: #2ee6a6;
+        --accent3: #25b4ff;
+        --danger: #ff5c7a;
+        --shadow: 0 22px 52px rgba(0, 0, 0, 0.36);
+        --shadow2: 0 10px 28px rgba(0, 0, 0, 0.3);
+        --radius-lg: 16px;
+        --radius-md: 12px;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        height: 100%;
+      }
+
+      body {
+        margin: 0;
+        color: var(--text);
+        font-family: Inter, "Noto Sans SC", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial,
+          "Apple Color Emoji", "Segoe UI Emoji";
+        background:
+          radial-gradient(1100px 720px at 12% 18%, rgba(109, 92, 255, 0.32), transparent 54%),
+          radial-gradient(920px 620px at 85% 18%, rgba(37, 180, 255, 0.22), transparent 60%),
+          radial-gradient(960px 640px at 40% 94%, rgba(46, 230, 166, 0.16), transparent 58%),
+          radial-gradient(880px 560px at 90% 90%, rgba(255, 92, 122, 0.1), transparent 62%),
+          var(--bg);
+        position: relative;
+        overflow-x: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        background:
+          linear-gradient(to right, rgba(235, 242, 255, 0.06) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(235, 242, 255, 0.05) 1px, transparent 1px);
+        background-size: 56px 56px;
+        mask-image: radial-gradient(60% 60% at 50% 0%, rgba(0, 0, 0, 0.75), transparent 65%);
+        opacity: 0.45;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        font-size: 0.95em;
+      }
+
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        padding: calc(12px + env(safe-area-inset-top)) 16px 12px;
+      }
+
+      .topbar__inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        max-width: 1120px;
+        margin: 0 auto;
+        padding: 14px 16px;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: rgba(7, 11, 22, 0.6);
+        backdrop-filter: blur(12px);
+        box-shadow: var(--shadow2);
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-width: 0;
+      }
+
+      .brand__mark {
+        width: 40px;
+        height: 40px;
+        border-radius: 12px;
+        border: 1px solid var(--border2);
+        background:
+          radial-gradient(20px 20px at 30% 30%, rgba(109, 92, 255, 0.6), transparent 60%),
+          radial-gradient(24px 24px at 70% 70%, rgba(37, 180, 255, 0.45), transparent 62%),
+          rgba(11, 18, 34, 0.65);
+        display: grid;
+        place-items: center;
+        box-shadow: inset 0 1px 0 rgba(235, 242, 255, 0.08);
+      }
+
+      .brand__mark svg {
+        width: 22px;
+        height: 22px;
+        opacity: 0.95;
+      }
+
+      .brand__title {
+        font-weight: 800;
+        letter-spacing: 0.2px;
+        line-height: 1.2;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .brand__subtitle {
+        margin-top: 2px;
+        font-size: 12px;
+        color: var(--muted);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .layout {
+        max-width: 1120px;
+        margin: 18px auto 34px;
+        padding: 0 16px;
+      }
+
+      .card {
+        position: relative;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-lg);
+        background: var(--panel);
+        box-shadow: var(--shadow);
+        overflow: hidden;
+      }
+
+      .card__header {
+        padding: 14px 14px 10px;
+        border-bottom: 1px solid var(--border);
+        background: var(--panel2);
+      }
+
+      .card__titleRow {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .card__title {
+        font-weight: 800;
+      }
+
+      .card__hint {
+        margin-top: 4px;
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
+      .card__body {
+        padding: 14px;
+      }
+
+      .row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .label {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      input,
+      select,
+      textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        background: rgba(18, 28, 52, 0.62);
+        color: var(--text);
+        outline: none;
+      }
+
+      textarea {
+        resize: vertical;
+        min-height: 86px;
+      }
+
+      input:focus,
+      select:focus,
+      textarea:focus {
+        border-color: rgba(109, 92, 255, 0.68);
+        box-shadow: 0 0 0 4px rgba(109, 92, 255, 0.16);
+      }
+
+      input::placeholder,
+      textarea::placeholder {
+        color: rgba(235, 242, 255, 0.45);
+      }
+
+      .btnrow {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .btn {
+        border: 1px solid rgba(109, 92, 255, 0.56);
+        background: linear-gradient(180deg, rgba(109, 92, 255, 0.28), rgba(109, 92, 255, 0.18));
+        color: var(--text);
+        border-radius: var(--radius-md);
+        padding: 10px 14px;
+        cursor: pointer;
+        font-weight: 700;
+        box-shadow: inset 0 1px 0 rgba(235, 242, 255, 0.08);
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+      }
+
+      .btn:hover {
+        border-color: rgba(109, 92, 255, 0.72);
+        background: linear-gradient(180deg, rgba(109, 92, 255, 0.32), rgba(109, 92, 255, 0.21));
+      }
+
+      .btn:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .btn:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(109, 92, 255, 0.24);
+      }
+
+      .btn--ghost {
+        border-color: var(--border);
+        background: rgba(18, 28, 52, 0.16);
+      }
+
+      .btn--ghost:hover {
+        background: rgba(235, 242, 255, 0.08);
+      }
+
+      .btn--danger {
+        border-color: rgba(255, 92, 122, 0.55);
+        background: linear-gradient(180deg, rgba(255, 92, 122, 0.2), rgba(255, 92, 122, 0.12));
+      }
+
+      .btn--danger:hover {
+        background: linear-gradient(180deg, rgba(255, 92, 122, 0.26), rgba(255, 92, 122, 0.16));
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        padding: 3px 10px;
+        border: 1px solid var(--border);
+        border-radius: 999px;
+        font-size: 12px;
+        color: rgba(232, 238, 252, 0.86);
+        background: rgba(18, 28, 52, 0.22);
+        white-space: nowrap;
+      }
+
+      .badge--student {
+        border-color: rgba(109, 92, 255, 0.48);
+      }
+
+      .badge--teacher {
+        border-color: rgba(46, 230, 166, 0.38);
+      }
+
+      .badge--admin {
+        border-color: rgba(255, 92, 122, 0.42);
+      }
+
+      .pillrow {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border2);
+        background: rgba(18, 28, 52, 0.34);
+        color: rgba(235, 242, 255, 0.86);
+        font-size: 12px;
+        white-space: nowrap;
+      }
+
+      .dot {
+        width: 8px;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--accent2);
+        box-shadow: 0 0 0 3px rgba(46, 230, 166, 0.18);
+      }
+
+      .sep {
+        height: 1px;
+        background: var(--border);
+        margin: 14px 0;
+      }
+
+      .hintbox {
+        border: 1px dashed rgba(232, 238, 252, 0.18);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+        background: rgba(18, 28, 52, 0.18);
+      }
+
+      .error {
+        margin-top: 10px;
+        border: 1px solid rgba(255, 92, 122, 0.45);
+        background: rgba(255, 92, 122, 0.12);
+        border-radius: var(--radius-md);
+        padding: 10px 12px;
+        color: rgba(232, 238, 252, 0.92);
+        white-space: pre-wrap;
+      }
+
+      .view {
+        display: none;
+      }
+
+      .view--active {
+        display: block;
+      }
+
+      .chat-shell {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 14px;
+        align-items: start;
+      }
+
+      .chat {
+        display: flex;
+        flex-direction: column;
+        min-height: calc(100vh - 210px);
+      }
+
+      @supports (height: 100dvh) {
+        .chat {
+          min-height: calc(100dvh - 210px);
+        }
+      }
+
+      .messages {
+        padding: 14px;
+        overflow: auto;
+        flex: 1;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+
+      .msg--user {
+        align-items: flex-end;
+      }
+
+      .msg--user .msg__meta {
+        justify-content: flex-end;
+      }
+
+      .msg__meta {
+        font-size: 12px;
+        color: var(--muted);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .bubble {
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 10px 12px;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: rgba(18, 28, 52, 0.46);
+        max-width: min(760px, 82%);
+      }
+
+      .bubble--user {
+        border-color: rgba(109, 92, 255, 0.38);
+        background: linear-gradient(180deg, rgba(109, 92, 255, 0.16), rgba(109, 92, 255, 0.11));
+      }
+
+      .bubble--ai {
+        border-color: rgba(46, 230, 166, 0.3);
+        background: linear-gradient(180deg, rgba(46, 230, 166, 0.11), rgba(46, 230, 166, 0.07));
+      }
+
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 12px;
+        border-top: 1px solid var(--border);
+        background: var(--panel2);
+      }
+
+      .composer textarea {
+        flex: 1;
+        min-height: 48px;
+        max-height: 160px;
+        resize: none;
+      }
+
+      .side .card__body {
+        padding: 14px;
+      }
+
+      .side__group {
+        margin-bottom: 12px;
+      }
+
+      .side__title {
+        font-size: 12px;
+        color: var(--muted);
+        margin-bottom: 8px;
+      }
+
+      .chiprow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+      }
+
+      .chip {
+        border: 1px solid var(--border2);
+        background: rgba(11, 18, 34, 0.35);
+        border-radius: 999px;
+        padding: 7px 10px;
+        color: rgba(235, 242, 255, 0.86);
+        font-size: 12px;
+        cursor: pointer;
+        transition: background 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+      }
+
+      .chip:hover {
+        background: rgba(235, 242, 255, 0.08);
+        border-color: rgba(235, 242, 255, 0.16);
+      }
+
+      .chip:disabled {
+        opacity: 0.55;
+        cursor: not-allowed;
+      }
+
+      .chip:focus-visible {
+        outline: none;
+        box-shadow: 0 0 0 4px rgba(37, 180, 255, 0.18);
+      }
+
+      .login-grid {
+        display: grid;
+        grid-template-columns: 1.05fr 0.95fr;
+        gap: 14px;
+      }
+
+      .login-hero {
+        border: 1px solid var(--border2);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        background:
+          radial-gradient(520px 260px at 10% 0%, rgba(109, 92, 255, 0.22), transparent 58%),
+          radial-gradient(520px 260px at 90% 0%, rgba(37, 180, 255, 0.16), transparent 60%),
+          rgba(18, 28, 52, 0.22);
+      }
+
+      .login-hero__eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: rgba(235, 242, 255, 0.78);
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border2);
+        background: rgba(11, 18, 34, 0.38);
+      }
+
+      .login-hero__title {
+        font-size: 20px;
+        margin: 12px 0 6px;
+        letter-spacing: 0.2px;
+      }
+
+      .login-hero__desc {
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.6;
+        margin: 0 0 12px;
+      }
+
+      .login-hero__list {
+        margin: 10px 0 14px;
+        padding-left: 18px;
+        color: rgba(235, 242, 255, 0.82);
+        font-size: 13px;
+        line-height: 1.7;
+      }
+
+      .login-hero__list li {
+        margin: 4px 0;
+      }
+
+      .login-form {
+        border: 1px solid var(--border2);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        background: rgba(18, 28, 52, 0.18);
+      }
+
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 18px;
+        transform: translateX(-50%);
+        padding: 10px 12px;
+        border-radius: 999px;
+        border: 1px solid rgba(57, 217, 138, 0.35);
+        background: rgba(9, 15, 30, 0.82);
+        color: rgba(232, 238, 252, 0.92);
+        box-shadow: var(--shadow);
+        display: none;
+        z-index: 50;
+        font-size: 13px;
+      }
+
+      .toast--show {
+        display: block;
+      }
+
+      @media (max-width: 720px) {
+        .topbar {
+          padding: 12px 12px;
+        }
+        .topbar__inner {
+          padding: 12px 12px;
+          flex-wrap: wrap;
+        }
+        .brand__subtitle {
+          display: none;
+        }
+        .btnrow {
+          width: 100%;
+          justify-content: flex-end;
+        }
+        .row {
+          grid-template-columns: 1fr;
+        }
+        .chat-shell {
+          grid-template-columns: 1fr;
+        }
+        .login-grid {
+          display: flex;
+          flex-direction: column;
+        }
+        .login-form {
+          order: 1;
+        }
+        .login-hero {
+          order: 2;
+        }
+        .layout {
+          margin: 12px auto 26px;
+          padding: 0 12px calc(12px + env(safe-area-inset-bottom));
+        }
+        .bubble {
+          max-width: 100%;
+        }
+        .composer {
+          flex-direction: column;
+          align-items: stretch;
+        }
+        .composer textarea {
+          min-height: 84px;
+          max-height: 240px;
+        }
+        .composer .btn {
+          width: 100%;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        * {
+          transition: none !important;
+          scroll-behavior: auto !important;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <div class="topbar__inner">
+        <div class="brand">
+          <div class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path
+                d="M12 3L2.6 7.7 12 12.4l9.4-4.7L12 3Z"
+                stroke="rgba(235,242,255,.88)"
+                stroke-width="1.4"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M6.2 10.2v4.6c0 2 2.6 3.7 5.8 3.7s5.8-1.7 5.8-3.7v-4.6"
+                stroke="rgba(46,230,166,.78)"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+              <path
+                d="M20.8 9.1v5.7"
+                stroke="rgba(37,180,255,.8)"
+                stroke-width="1.4"
+                stroke-linecap="round"
+              />
+            </svg>
+          </div>
+          <div style="min-width: 0">
+            <div class="brand__title">教育学 AI Chatbot Demo</div>
+            <div class="brand__subtitle">教育行业演示版：Key 存 localStorage（正式版需后端代理隐藏 Key）</div>
+          </div>
+        </div>
+        <div class="btnrow">
+          <span id="roleBadge" class="badge" style="display: none"></span>
+          <button id="logoutBtn" class="btn btn--ghost" type="button" style="display: none">退出</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="layout">
+      <!-- Login View -->
+      <section id="viewLogin" class="view view--active">
+        <div class="card">
+          <div class="card__header">
+            <div class="card__title">登录</div>
+            <div class="card__hint">请选择身份后登录（演示账号已内置）</div>
+          </div>
+          <div class="card__body">
+            <div class="login-grid">
+              <div class="login-hero">
+                <div class="login-hero__eyebrow"><span class="dot" aria-hidden="true"></span> 教育 + 科技风格 Demo</div>
+                <div class="login-hero__title"><strong>教育学 AI 助教</strong>：三角色对话演示</div>
+                <p class="login-hero__desc">
+                  面向客户现场演示的“像产品”的体验：同一问题，学生/老师以不同系统提示词输出不同风格与深度。
+                </p>
+                <ul class="login-hero__list">
+                  <li>学生：概念拆解 + 例子 + 练习题</li>
+                  <li>老师：教学设计 + 课堂活动 + 评价策略</li>
+                  <li>管理员：模型与提示词配置（仅 Demo 存本地）</li>
+                </ul>
+                <div class="side__group">
+                  <div class="side__title">快捷登录（演示更稳）</div>
+                  <div class="chiprow">
+                    <button class="chip" type="button" data-quick-login="student">学生</button>
+                    <button class="chip" type="button" data-quick-login="teacher">老师</button>
+                    <button class="chip" type="button" data-quick-login="admin">管理员</button>
+                  </div>
+                </div>
+                <div class="hintbox">
+                  提示：如果浏览器阻止 <code>file://</code> 直连第三方 API，可用静态服务器打开（VS Code Live Server 等）。
+                </div>
+              </div>
+
+              <div class="login-form">
+                <div class="field">
+                  <div class="label">身份</div>
+                  <select id="loginRole">
+                    <option value="student">学生</option>
+                    <option value="teacher">老师</option>
+                    <option value="admin">管理员</option>
+                  </select>
+                </div>
+
+                <div class="row">
+                  <div class="field">
+                    <div class="label">用户名</div>
+                    <input id="loginUser" autocomplete="username" placeholder="例如 student / teacher / admin" />
+                  </div>
+                  <div class="field">
+                    <div class="label">密码</div>
+                    <input id="loginPass" type="password" autocomplete="current-password" placeholder="输入密码" />
+                  </div>
+                </div>
+
+                <div class="btnrow">
+                  <button id="loginBtn" class="btn" type="button">登录</button>
+                </div>
+
+                <details style="margin-top: 12px">
+                  <summary style="cursor: pointer; color: var(--muted)">查看演示账号</summary>
+                  <div class="hintbox" style="margin-top: 10px">
+                    学生：<code>student</code> / <code>123456</code><br />
+                    老师：<code>teacher</code> / <code>123456</code><br />
+                    管理员：<code>admin</code> / <code>admin123</code>
+                  </div>
+                </details>
+
+                <div id="loginError" class="error" style="display: none"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Chat View -->
+      <section id="viewChat" class="view">
+        <div class="chat-shell">
+          <div class="card chat">
+            <div class="card__header">
+              <div class="card__titleRow">
+                <div>
+                  <div class="card__title" id="chatTitle">聊天</div>
+                  <div class="card__hint" id="chatHint"></div>
+                </div>
+                <div class="pillrow">
+                  <span class="pill" id="modelPill">模型：-</span>
+                  <span class="pill"><span class="dot" aria-hidden="true"></span> 演示模式</span>
+                </div>
+              </div>
+            </div>
+            <div class="messages" id="messages"></div>
+            <form id="chatForm" class="composer">
+              <textarea id="chatInput" rows="2" placeholder="输入你的问题…（Enter 发送，Shift+Enter 换行）" required></textarea>
+              <button id="sendBtn" class="btn" type="submit">发送</button>
+            </form>
+          </div>
+
+          <aside class="card side">
+            <div class="card__header">
+              <div class="card__title">快捷提问</div>
+              <div class="card__hint">一键填充提问模板（更像教育产品）</div>
+            </div>
+            <div class="card__body">
+              <div class="side__group">
+                <div class="side__title">学生常用</div>
+                <div class="chiprow">
+                  <button class="chip" type="button" data-suggest-role="student" data-suggest-text="请用通俗语言解释“建构主义学习理论”，并给一个课堂中的例子。">概念 + 例子</button>
+                  <button class="chip" type="button" data-suggest-role="student" data-suggest-text="我不太懂最近发展区（ZPD）。能用一个生活类比 + 1 道练习题来讲吗？">类比 + 练习题</button>
+                  <button class="chip" type="button" data-suggest-role="student" data-suggest-text="请帮我把“形成性评价 vs 终结性评价”做成对比表，并给出如何在一节课里落地。">对比表 + 落地</button>
+                </div>
+              </div>
+              <div class="side__group">
+                <div class="side__title">老师常用</div>
+                <div class="chiprow">
+                  <button class="chip" type="button" data-suggest-role="teacher" data-suggest-text="请围绕“合作学习”设计一节 40 分钟课堂：目标、流程、分组、教师提问、评价方式。">教学设计</button>
+                  <button class="chip" type="button" data-suggest-role="teacher" data-suggest-text="我想用项目化学习（PBL）做一个单元，请给：驱动问题、产出任务、分层支持、评分量规。">PBL 单元</button>
+                  <button class="chip" type="button" data-suggest-role="teacher" data-suggest-text="请提供 3 种课堂管理策略，分别适用于：注意力分散、讨论失控、学生沉默，并说明风险点。">课堂管理</button>
+                </div>
+              </div>
+
+              <div class="hintbox">
+                体验提示：管理员先配置 API Key → 再用学生/老师问同一问题，对比回答风格。<br />
+                安全提示：本 Demo 仅用于演示，Key 会保存在 <code>localStorage</code>。
+              </div>
+            </div>
+          </aside>
+        </div>
+
+        <div id="chatError" class="error" style="display: none; margin-top: 12px"></div>
+      </section>
+
+      <!-- Admin View -->
+      <section id="viewAdmin" class="view">
+        <div class="card">
+          <div class="card__header">
+            <div class="card__title">管理面板</div>
+            <div class="card__hint">仅用于 Demo：配置保存在浏览器 localStorage</div>
+          </div>
+          <div class="card__body">
+            <div class="field">
+              <div class="label">DeepSeek API Key</div>
+              <input id="cfgKey" type="password" placeholder="以 sk-... 开头（示例）" />
+              <div class="hintbox" style="margin-top: 10px">
+                重要说明：纯前端演示版会把 Key 存在 <code>localStorage</code>，只用于 Demo。正式上线必须用后端代理隐藏 Key。
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="label">默认模型</div>
+              <select id="cfgModel">
+                <option value="deepseek-chat">deepseek-chat</option>
+                <option value="deepseek-reasoner">deepseek-reasoner</option>
+              </select>
+            </div>
+
+            <div class="sep"></div>
+
+            <div class="row">
+              <div class="field">
+                <div class="label">学生 System Prompt（可选）</div>
+                <textarea id="cfgPromptStudent" placeholder="留空则使用内置默认 prompt"></textarea>
+              </div>
+              <div class="field">
+                <div class="label">老师 System Prompt（可选）</div>
+                <textarea id="cfgPromptTeacher" placeholder="留空则使用内置默认 prompt"></textarea>
+              </div>
+            </div>
+
+            <div class="btnrow">
+              <button id="saveCfgBtn" class="btn" type="button">保存配置</button>
+              <button id="clearCfgBtn" class="btn btn--danger" type="button">清除配置</button>
+            </div>
+
+            <div id="adminError" class="error" style="display: none"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <div id="toast" class="toast">保存成功</div>
+
+    <script>
+      // ===== Storage Keys =====
+      const LS = {
+        role: "edu_role",
+        user: "edu_user",
+        apiKey: "edu_deepseek_api_key",
+        model: "edu_default_model",
+        promptStudent: "edu_prompt_student",
+        promptTeacher: "edu_prompt_teacher"
+      };
+
+      // ===== Demo Accounts =====
+      const ACCOUNTS = {
+        student: { username: "student", password: "123456" },
+        teacher: { username: "teacher", password: "123456" },
+        admin: { username: "admin", password: "admin123" }
+      };
+
+      // ===== UI State =====
+      const chatState = {
+        student: [],
+        teacher: []
+      };
+
+      const el = (id) => document.getElementById(id);
+
+      const viewLogin = el("viewLogin");
+      const viewChat = el("viewChat");
+      const viewAdmin = el("viewAdmin");
+
+      const roleBadge = el("roleBadge");
+      const logoutBtn = el("logoutBtn");
+
+      const loginRole = el("loginRole");
+      const loginUser = el("loginUser");
+      const loginPass = el("loginPass");
+      const loginBtn = el("loginBtn");
+      const loginError = el("loginError");
+
+      const chatTitle = el("chatTitle");
+      const chatHint = el("chatHint");
+      const messages = el("messages");
+      const chatForm = el("chatForm");
+      const chatInput = el("chatInput");
+      const sendBtn = el("sendBtn");
+      const chatError = el("chatError");
+      const modelPill = el("modelPill");
+
+      const cfgKey = el("cfgKey");
+      const cfgModel = el("cfgModel");
+      const cfgPromptStudent = el("cfgPromptStudent");
+      const cfgPromptTeacher = el("cfgPromptTeacher");
+      const saveCfgBtn = el("saveCfgBtn");
+      const clearCfgBtn = el("clearCfgBtn");
+      const adminError = el("adminError");
+
+      const toast = el("toast");
+      let toastTimer = null;
+
+      const quickLoginButtons = document.querySelectorAll("[data-quick-login]");
+      const suggestButtons = document.querySelectorAll("[data-suggest-role][data-suggest-text]");
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("toast--show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.classList.remove("toast--show"), 1400);
+      }
+
+      function setError(node, message) {
+        if (!message) {
+          node.style.display = "none";
+          node.textContent = "";
+          return;
+        }
+        node.style.display = "block";
+        node.textContent = message;
+      }
+
+      function getRole() {
+        return localStorage.getItem(LS.role);
+      }
+
+      function getUser() {
+        return localStorage.getItem(LS.user);
+      }
+
+      function setSession(role, user) {
+        localStorage.setItem(LS.role, role);
+        localStorage.setItem(LS.user, user);
+      }
+
+      function clearSession() {
+        localStorage.removeItem(LS.role);
+        localStorage.removeItem(LS.user);
+      }
+
+      function getConfig() {
+        return {
+          apiKey: localStorage.getItem(LS.apiKey) || "",
+          model: localStorage.getItem(LS.model) || "deepseek-chat",
+          promptStudent: localStorage.getItem(LS.promptStudent) || "",
+          promptTeacher: localStorage.getItem(LS.promptTeacher) || ""
+        };
+      }
+
+      function setConfig(cfg) {
+        if (typeof cfg.apiKey === "string") localStorage.setItem(LS.apiKey, cfg.apiKey.trim());
+        if (typeof cfg.model === "string") localStorage.setItem(LS.model, cfg.model);
+        if (typeof cfg.promptStudent === "string") localStorage.setItem(LS.promptStudent, cfg.promptStudent);
+        if (typeof cfg.promptTeacher === "string") localStorage.setItem(LS.promptTeacher, cfg.promptTeacher);
+      }
+
+      function clearConfig() {
+        localStorage.removeItem(LS.apiKey);
+        localStorage.removeItem(LS.model);
+        localStorage.removeItem(LS.promptStudent);
+        localStorage.removeItem(LS.promptTeacher);
+      }
+
+      function formatTime(d = new Date()) {
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return `${hh}:${mm}`;
+      }
+
+      function defaultSystemPrompt(persona) {
+        if (persona === "student") {
+          return [
+            "你是一个教育学AI助教，面向“学生”用户回答问题。",
+            "要求：解释清晰、循序渐进、尽量举例；必要时给出学习建议与关键概念总结。",
+            "如果问题含糊，先提出1-3个澄清问题再回答。"
+          ].join("\\n");
+        }
+        if (persona === "teacher") {
+          return [
+            "你是一个教育学AI助教，面向“老师/教师”用户回答问题。",
+            "要求：使用专业但可操作的表述；尽量给出教学策略、课堂活动设计、评价方式与可能的风险点。",
+            "如果合适，可用要点列表与可直接落地的步骤。"
+          ].join("\\n");
+        }
+        return "你是一个教育学AI助教，用中文回答教育学相关问题。";
+      }
+
+      function getPersonaPrompt(persona) {
+        const cfg = getConfig();
+        const custom = persona === "student" ? cfg.promptStudent : cfg.promptTeacher;
+        return (custom && custom.trim()) ? custom.trim() : defaultSystemPrompt(persona);
+      }
+
+      function setView(active) {
+        for (const v of [viewLogin, viewChat, viewAdmin]) v.classList.remove("view--active");
+        active.classList.add("view--active");
+      }
+
+      function setHeader(role) {
+        if (!role) {
+          roleBadge.style.display = "none";
+          logoutBtn.style.display = "none";
+          roleBadge.textContent = "";
+          roleBadge.className = "badge";
+          return;
+        }
+        roleBadge.style.display = "inline-flex";
+        logoutBtn.style.display = "inline-flex";
+        const cls =
+          role === "student" ? "badge badge--student" : role === "teacher" ? "badge badge--teacher" : "badge badge--admin";
+        roleBadge.className = cls;
+        roleBadge.textContent = role === "student" ? "学生" : role === "teacher" ? "老师" : "管理员";
+      }
+
+      function scrollToBottom(node) {
+        node.scrollTop = node.scrollHeight;
+      }
+
+      function renderMessages(persona) {
+        messages.innerHTML = "";
+        const list = chatState[persona] || [];
+        for (const m of list) {
+          const msg = document.createElement("div");
+          msg.className = "msg " + (m.role === "user" ? "msg--user" : "msg--ai");
+          const meta = document.createElement("div");
+          meta.className = "msg__meta";
+          const badge = document.createElement("span");
+          badge.className = "badge " + (m.role === "user" ? "badge--student" : "badge--teacher");
+          badge.textContent = m.role === "user" ? "你" : "AI";
+          const time = document.createElement("span");
+          time.textContent = m.time;
+          meta.append(badge, time);
+
+          const bubble = document.createElement("div");
+          bubble.className = "bubble " + (m.role === "user" ? "bubble--user" : "bubble--ai");
+          bubble.textContent = m.content;
+          msg.append(meta, bubble);
+          messages.append(msg);
+        }
+        scrollToBottom(messages);
+      }
+
+      function clearChatInput() {
+        chatInput.value = "";
+      }
+
+      function setBusy(busy) {
+        chatInput.disabled = busy;
+        sendBtn.disabled = busy;
+        sendBtn.textContent = busy ? "发送中..." : "发送";
+      }
+
+      function buildUpstreamMessages(persona) {
+        const prompt = getPersonaPrompt(persona);
+        const history = (chatState[persona] || []).map((m) => ({ role: m.role, content: m.content }));
+        return [{ role: "system", content: prompt }, ...history];
+      }
+
+      function buildLocalDemoReply(persona, question, reason) {
+        const header = `（本地演示回答：未调用 DeepSeek｜原因：${reason}）`;
+        const q = (question || "").trim();
+        if (persona === "teacher") {
+          return [
+            header,
+            "",
+            `你的问题：${q || "（空）"}`,
+            "",
+            "【可落地教学设计（示例）】",
+            "1) 教学目标：用 1 句话明确“学生学会什么 + 如何证明”。",
+            "2) 关键概念：给出 3 个要点 + 常见误区 1-2 个。",
+            "3) 活动流程：导入(3') → 探究(15') → 练习(15') → 总结(5') → 退出(2')。",
+            "4) 提问脚手架：从“描述→解释→迁移”逐级提问。",
+            "5) 评价方式：形成性（观察/小测/互评）+ 终结性（产出任务/测验）。",
+            "6) 风险点：时间不足/讨论跑偏/分层支持不够；给 1 条应对策略。",
+            "",
+            "需要我按你具体学段（小学/初中/高中/大学）和课时长度，把它写成完整教案吗？"
+          ].join("\n");
+        }
+
+        // student
+        return [
+          header,
+          "",
+          `你的问题：${q || "（空）"}`,
+          "",
+          "【通俗解释】用一句话说明概念是什么、解决什么问题。",
+          "【举例】给 1 个课堂或生活中的例子帮助理解。",
+          "【关键点】列出 3 个要点 + 1 个常见误区。",
+          "【小练习】",
+          "1) 用你自己的话复述概念（不超过 30 字）。",
+          "2) 给一个你经历过的例子，并说明它为什么符合这个概念。",
+          "",
+          "如果你告诉我：学段/课程/你卡住的点，我可以把解释写得更贴合。"
+        ].join("\n");
+      }
+
+      function pickDeepSeekErrorMessage(status, data, rawText) {
+        const err = (data && data.error) ? data.error : data;
+        const msg = err && err.message ? String(err.message) : "";
+        const raw = String(rawText || "");
+        const isBalance =
+          status === 402 ||
+          /insufficient\s*balance/i.test(msg) ||
+          /insufficient\s*balance/i.test(raw) ||
+          /余额不足/.test(msg) ||
+          /余额不足/.test(raw);
+        if (isBalance) {
+          return "DeepSeek 余额不足（402）。请到 DeepSeek 控制台充值/开通套餐，或更换有余额的 API Key。";
+        }
+        if (status === 401 || /invalid api key/i.test(msg) || /unauthorized/i.test(msg)) {
+          return "DeepSeek 鉴权失败（401）。请检查 API Key 是否正确、是否复制完整、是否有权限。";
+        }
+        if (status === 429) {
+          return "DeepSeek 请求过于频繁（429）。请稍后重试，或降低并发/频率。";
+        }
+        if (status >= 500) {
+          return `DeepSeek 服务端错误（${status}）。请稍后重试。`;
+        }
+        const detail = data && data.error ? JSON.stringify(data.error) : String(rawText || "").slice(0, 600);
+        return `DeepSeek 请求失败（${status}）：${detail}`;
+      }
+
+      async function callDeepSeek(persona, questionText) {
+        const cfg = getConfig();
+        const apiKey = (cfg.apiKey || "").trim();
+        if (!apiKey) {
+          setError(chatError, "当前未配置 DeepSeek API Key：已自动使用本地演示回答（不消耗额度）。");
+          modelPill.textContent = "模型：本地演示";
+          showToast("未配置 Key，使用本地演示回答");
+          return buildLocalDemoReply(persona, questionText, "未配置 API Key");
+        }
+
+        const payload = {
+          model: cfg.model || "deepseek-chat",
+          messages: buildUpstreamMessages(persona),
+          temperature: 0.7,
+          max_tokens: 800
+        };
+
+        const resp = await fetch("https://api.deepseek.com/v1/chat/completions", {
+          method: "POST",
+          headers: {
+            "content-type": "application/json",
+            authorization: `Bearer ${apiKey}`
+          },
+          body: JSON.stringify(payload)
+        });
+
+        const text = await resp.text();
+        let data = null;
+        try {
+          data = JSON.parse(text);
+        } catch {
+          // ignore
+        }
+
+        if (!resp.ok) {
+          const friendly = pickDeepSeekErrorMessage(resp.status, data, text);
+          const isBalance = /余额不足/.test(friendly);
+          if (isBalance) {
+            setError(chatError, `${friendly}\n已自动使用本地演示回答（不消耗额度）。`);
+            modelPill.textContent = "模型：本地演示";
+            showToast("额度不足，已切换本地演示回答");
+            return buildLocalDemoReply(persona, questionText, "余额不足（402）");
+          }
+          throw new Error(friendly);
+        }
+
+        const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+        if (typeof content !== "string" || !content.trim()) {
+          throw new Error("DeepSeek 返回内容为空。");
+        }
+        setError(chatError, "");
+        modelPill.textContent = `模型：${cfg.model || "deepseek-chat"}`;
+        return content;
+      }
+
+      function enforcePermissions(role) {
+        if (role !== "admin" && role !== "student" && role !== "teacher") {
+          clearSession();
+          return null;
+        }
+        return role;
+      }
+
+      function setLoginDemoAccount(role) {
+        const acc = ACCOUNTS[role];
+        if (!acc) return;
+        loginRole.value = role;
+        loginUser.value = acc.username;
+        loginPass.value = acc.password;
+        loginPass.focus();
+      }
+
+      function syncSuggestChips(activeRole) {
+        for (const btn of suggestButtons) {
+          const role = btn.dataset.suggestRole;
+          btn.disabled = activeRole !== role;
+        }
+      }
+
+      function render() {
+        const roleRaw = getRole();
+        const role = enforcePermissions(roleRaw);
+        setHeader(role);
+        setError(loginError, "");
+        setError(chatError, "");
+        setError(adminError, "");
+
+        if (!role) {
+          setView(viewLogin);
+          clearChatInput();
+          return;
+        }
+
+        if (role === "admin") {
+          setView(viewAdmin);
+          const cfg = getConfig();
+          cfgKey.value = cfg.apiKey;
+          cfgModel.value = cfg.model || "deepseek-chat";
+          cfgPromptStudent.value = cfg.promptStudent;
+          cfgPromptTeacher.value = cfg.promptTeacher;
+          clearChatInput();
+          return;
+        }
+
+        // student / teacher
+        setView(viewChat);
+        const persona = role;
+        const cfg = getConfig();
+        modelPill.textContent = `模型：${cfg.model || "deepseek-chat"}`;
+        syncSuggestChips(persona);
+        chatTitle.textContent = persona === "student" ? "学生 Chat" : "老师 Chat";
+        chatHint.textContent =
+          persona === "student"
+            ? "建议用“我不太懂…”“能举例吗？”这类提问"
+            : "适合问“教学设计/课堂管理/评价方式/理论应用”";
+        renderMessages(persona);
+        clearChatInput();
+      }
+
+      // ===== Events =====
+      for (const btn of quickLoginButtons) {
+        btn.addEventListener("click", () => setLoginDemoAccount(btn.dataset.quickLogin));
+      }
+
+      for (const btn of suggestButtons) {
+        btn.addEventListener("click", () => {
+          const role = getRole();
+          const persona = role === "student" || role === "teacher" ? role : null;
+          const need = btn.dataset.suggestRole;
+          if (!persona) {
+            showToast("请先登录后再使用快捷提问");
+            return;
+          }
+          if (persona !== need) {
+            showToast(`该模板适用于：${need === "student" ? "学生" : "老师"}`);
+            return;
+          }
+          chatInput.value = btn.dataset.suggestText || "";
+          chatInput.focus();
+        });
+      }
+
+      loginBtn.addEventListener("click", () => {
+        const role = loginRole.value;
+        const u = (loginUser.value || "").trim();
+        const p = loginPass.value || "";
+
+        const acc = ACCOUNTS[role];
+        if (!acc || u !== acc.username || p !== acc.password) {
+          setError(loginError, "用户名或密码错误。请使用演示账号登录。");
+          return;
+        }
+
+        setSession(role, u);
+        loginPass.value = "";
+        showToast("登录成功");
+        render();
+      });
+
+      loginPass.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") loginBtn.click();
+      });
+
+      logoutBtn.addEventListener("click", () => {
+        clearSession();
+        showToast("已退出");
+        render();
+      });
+
+      chatInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          chatForm.requestSubmit();
+        }
+      });
+
+      chatForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const role = getRole();
+        if (role !== "student" && role !== "teacher") {
+          render();
+          return;
+        }
+
+        const text = (chatInput.value || "").trim();
+        if (!text) return;
+
+        const persona = role;
+        chatState[persona].push({ role: "user", content: text, time: formatTime() });
+        clearChatInput();
+        renderMessages(persona);
+        setError(chatError, "");
+
+        setBusy(true);
+        try {
+          const reply = await callDeepSeek(persona, text);
+          chatState[persona].push({ role: "assistant", content: reply, time: formatTime() });
+        } catch (err) {
+          const msg = err && err.message ? err.message : String(err);
+          setError(chatError, msg);
+          chatState[persona].push({ role: "assistant", content: `（出错）${msg}`, time: formatTime() });
+        } finally {
+          setBusy(false);
+          renderMessages(persona);
+        }
+      });
+
+      saveCfgBtn.addEventListener("click", () => {
+        const role = getRole();
+        if (role !== "admin") {
+          render();
+          return;
+        }
+        const apiKey = cfgKey.value || "";
+        const model = cfgModel.value || "deepseek-chat";
+        const promptStudent = cfgPromptStudent.value || "";
+        const promptTeacher = cfgPromptTeacher.value || "";
+        setConfig({ apiKey, model, promptStudent, promptTeacher });
+        showToast("保存成功");
+        setError(adminError, "");
+      });
+
+      clearCfgBtn.addEventListener("click", () => {
+        const role = getRole();
+        if (role !== "admin") {
+          render();
+          return;
+        }
+        clearConfig();
+        showToast("已清除");
+        render();
+      });
+
+      // ===== Init =====
+      (function init() {
+        // 默认模型值
+        if (!localStorage.getItem(LS.model)) localStorage.setItem(LS.model, "deepseek-chat");
+        // 默认回到对应视图
+        render();
+      })();
+    </script>
+  </body>
+</html>

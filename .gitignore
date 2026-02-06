@@ -1,0 +1,4 @@
+node_modules/
+.env
+.env.*
+.skill_tmp_openai_skills/
