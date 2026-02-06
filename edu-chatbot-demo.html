@@ -254,6 +254,32 @@
         color: var(--muted);
       }
 
+      .checkrow {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .checkrow input[type="checkbox"] {
+        width: 16px;
+        height: 16px;
+        margin: 0;
+      }
+
+      .checkrow label {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+      }
+
+      .subhint {
+        font-size: 12px;
+        color: var(--muted);
+        line-height: 1.5;
+      }
+
       input,
       select,
       textarea {
@@ -1133,7 +1159,7 @@
 
               <div class="hintbox">
                 体验提示：管理员先配置 API Key → 再用学生/老师问同一问题，对比回答风格。<br />
-                安全提示：本 Demo 仅用于演示，Key 会保存在 <code>localStorage</code>。
+                安全提示：本 Demo 仅用于演示。请不要把你的 Key 写进代码或提交到 GitHub。
               </div>
             </div>
           </aside>
@@ -1147,14 +1173,18 @@
         <div class="card">
           <div class="card__header">
             <div class="card__title">管理面板</div>
-            <div class="card__hint">仅用于 Demo：配置保存在浏览器 localStorage</div>
+            <div class="card__hint">仅用于 Demo：Key 默认仅本次会话（可选记住）</div>
           </div>
           <div class="card__body">
             <div class="field">
               <div class="label">DeepSeek API Key</div>
-              <input id="cfgKey" type="password" placeholder="以 sk-... 开头（示例）" />
+              <input id="cfgKey" type="password" placeholder="以 sk-... 开头（不会写入代码）" autocomplete="off" />
+              <div class="checkrow" style="margin-top: 10px">
+                <label class="subhint"><input id="rememberKey" type="checkbox" /> 记住 Key（存 localStorage）</label>
+                <span class="subhint">关闭则仅保存在本次标签页（sessionStorage）</span>
+              </div>
               <div class="hintbox" style="margin-top: 10px">
-                重要说明：纯前端演示版会把 Key 存在 <code>localStorage</code>，只用于 Demo。正式上线必须用后端代理隐藏 Key。
+                重要说明：纯前端演示版无法真正“隐藏”Key。若你把页面公开部署（例如 GitHub Pages），请不要使用你自己的 Key。
               </div>
             </div>
 
@@ -1198,6 +1228,7 @@
         role: "edu_role",
         user: "edu_user",
         apiKey: "edu_deepseek_api_key",
+        rememberKey: "edu_remember_api_key",
         model: "edu_default_model",
         promptStudent: "edu_prompt_student",
         promptTeacher: "edu_prompt_teacher"
@@ -1241,6 +1272,7 @@
       const modelPill = el("modelPill");
 
       const cfgKey = el("cfgKey");
+      const rememberKey = el("rememberKey");
       const cfgModel = el("cfgModel");
       const cfgPromptStudent = el("cfgPromptStudent");
       const cfgPromptTeacher = el("cfgPromptTeacher");
@@ -1289,9 +1321,18 @@
         localStorage.removeItem(LS.user);
       }
 
+      function shouldRememberApiKey() {
+        return localStorage.getItem(LS.rememberKey) === "1";
+      }
+
+      function setRememberApiKey(remember) {
+        localStorage.setItem(LS.rememberKey, remember ? "1" : "0");
+      }
+
       function getConfig() {
+        const remember = shouldRememberApiKey();
         return {
-          apiKey: localStorage.getItem(LS.apiKey) || "",
+          apiKey: sessionStorage.getItem(LS.apiKey) || (remember ? (localStorage.getItem(LS.apiKey) || "") : ""),
           model: localStorage.getItem(LS.model) || "deepseek-chat",
           promptStudent: localStorage.getItem(LS.promptStudent) || "",
           promptTeacher: localStorage.getItem(LS.promptTeacher) || ""
@@ -1299,7 +1340,19 @@
       }
 
       function setConfig(cfg) {
-        if (typeof cfg.apiKey === "string") localStorage.setItem(LS.apiKey, cfg.apiKey.trim());
+        if (typeof cfg.apiKey === "string") {
+          const key = cfg.apiKey.trim();
+          // Always keep in session for this tab/session; optionally persist to localStorage.
+          if (key) sessionStorage.setItem(LS.apiKey, key);
+          else sessionStorage.removeItem(LS.apiKey);
+
+          if (shouldRememberApiKey()) {
+            if (key) localStorage.setItem(LS.apiKey, key);
+            else localStorage.removeItem(LS.apiKey);
+          } else {
+            localStorage.removeItem(LS.apiKey);
+          }
+        }
         if (typeof cfg.model === "string") localStorage.setItem(LS.model, cfg.model);
         if (typeof cfg.promptStudent === "string") localStorage.setItem(LS.promptStudent, cfg.promptStudent);
         if (typeof cfg.promptTeacher === "string") localStorage.setItem(LS.promptTeacher, cfg.promptTeacher);
@@ -1307,6 +1360,8 @@
 
       function clearConfig() {
         localStorage.removeItem(LS.apiKey);
+        localStorage.removeItem(LS.rememberKey);
+        sessionStorage.removeItem(LS.apiKey);
         localStorage.removeItem(LS.model);
         localStorage.removeItem(LS.promptStudent);
         localStorage.removeItem(LS.promptTeacher);
@@ -1577,6 +1632,7 @@
           setView(viewAdmin);
           const cfg = getConfig();
           cfgKey.value = cfg.apiKey;
+          rememberKey.checked = shouldRememberApiKey();
           cfgModel.value = cfg.model || "deepseek-chat";
           cfgPromptStudent.value = cfg.promptStudent;
           cfgPromptTeacher.value = cfg.promptTeacher;
@@ -1693,6 +1749,7 @@
           render();
           return;
         }
+        setRememberApiKey(!!rememberKey.checked);
         const apiKey = cfgKey.value || "";
         const model = cfgModel.value || "deepseek-chat";
         const promptStudent = cfgPromptStudent.value || "";
@@ -1700,6 +1757,13 @@
         setConfig({ apiKey, model, promptStudent, promptTeacher });
         showToast("保存成功");
         setError(adminError, "");
+      });
+
+      rememberKey.addEventListener("change", () => {
+        setRememberApiKey(!!rememberKey.checked);
+        // If user disables remember, immediately remove any persisted key from localStorage.
+        if (!rememberKey.checked) localStorage.removeItem(LS.apiKey);
+        showToast(rememberKey.checked ? "将记住 Key（localStorage）" : "不再记住 Key（仅本次会话）");
       });
 
       clearCfgBtn.addEventListener("click", () => {

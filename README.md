@@ -4,6 +4,15 @@
 
 > 重要说明：纯前端演示版把 Key 存在浏览器 `localStorage`，仅用于 Demo。正式上线必须用后端代理隐藏 Key。
 
+## 安全提醒（开源到 GitHub）
+
+- 不要把你的 DeepSeek API Key 写进代码或提交到仓库（本项目源码里不包含 Key）。
+- 纯前端页面无法真正隐藏 Key：如果你把页面部署到公网（如 GitHub Pages），任何人都可能从浏览器环境/网络请求中拿到 Key 并滥用。
+- 本 Demo 的“管理面板”默认只在当前标签页会话里保存 Key（可选记住到浏览器本地存储），用于本地演示更安全。
+- 已内置一个简单的“泄露检测”脚本与 GitHub Actions：
+  - 本地：`node scripts/secret-scan.js`
+  - CI：`.github/workflows/secret-scan.yml`
+
 ## 交付物
 
 - `edu-chatbot-demo.html`（单文件，可双击打开）
